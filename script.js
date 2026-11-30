@@ -443,13 +443,37 @@ function openInterest(id) {
  $('#interestModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
 function closeInterest() { $('#interestModal').classList.add('hidden'); document.body.style.overflow = ''; }
+/* ---------- Google Sheets Sync ---------- */
+const SHEET_URL = "PASTE_YOUR_WEB_APP_EXEC_URL_HERE";
+
+function sendToSheet(payload) {
+  if (!SHEET_URL || SHEET_URL.includes("PASTE_YOUR")) return;
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors", // Required for GitHub Pages -> Google Apps Script
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.error("Sheet sync failed:", err));
+}
 function submitInterest(e) {
- e.preventDefault();
- const id = $('#interestOpportunityId').value, o = opportunities.find(x => x.id === id);
- state.interests.push({id, email:$('#interestEmail').value.trim(), at:new Date().toISOString()});
- logEvent('interest_click', o ? o.title : id);
- closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
- if (o) openDetail(id);
+  e.preventDefault();
+  const id = $('#interestOpportunityId').value, o = opportunities.find(x => x.id === id);
+  const enteredEmail = $('#interestEmail').value.trim();
+  state.interests.push({id, email: enteredEmail, at: new Date().toISOString()});
+  logEvent('interest_click', o ? o.title : id);
+
+  // Send user details + chosen course to Google Sheet
+  sendToSheet({
+    studentName: state.name,
+    email: enteredEmail || state.email,
+    major: state.major,
+    year: state.year,
+    goal: pathTarget(),
+    course: o ? o.title : id
+  });
+
+  closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
+  if (o) openDetail(id);
 }
 
 /* ---------- Actions ---------- */
@@ -467,11 +491,22 @@ function fillRoles(selected) {
 }
 function toggleOtherRole() { const on = $('#role').value === 'other'; $('#otherRoleField').classList.toggle('hidden', !on); $('#otherRole').required = on; }
 function saveProfile(e) {
- e.preventDefault();
- state.name = $('#studentName').value.trim(); state.major = $('#major').value; state.year = $('#year').value; state.role = $('#role').value;
- state.otherRole = state.role === 'other' ? $('#otherRole').value.trim() : '';
- planYear = null; openCard = null; logEvent('generate_path', `${MAJORS[state.major]} → ${pathTarget()}`);
- navigate('myPath'); showToast('Your path is ready.');
+  e.preventDefault();
+  state.name = $('#studentName').value.trim(); state.major = $('#major').value; state.year = $('#year').value; state.role = $('#role').value;
+  state.otherRole = state.role === 'other' ? $('#otherRole').value.trim() : '';
+  planYear = null; openCard = null; logEvent('generate_path', `${MAJORS[state.major]} → ${pathTarget()}`);
+
+  // Send initial profile & email when path is generated
+  sendToSheet({
+    studentName: state.name,
+    email: state.email,
+    major: state.major,
+    year: state.year,
+    goal: pathTarget(),
+    course: ""
+  });
+
+  navigate('myPath'); showToast('Your path is ready.');
 }
 function toggleStep(id) {
  const s = pathSteps().find(x => x.id === id);
