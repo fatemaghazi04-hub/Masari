@@ -167,42 +167,28 @@
   const form = document.getElementById("profilePage");
 
   form.addEventListener("submit", async function (event) {
-    event.preventDefault(); // Stops the page from refreshing
+    event.preventDefault();
     const savedPilot = JSON.parse(localStorage.getItem("masariPilotV2") || "{}");
+const emailField = document.querySelector('input[type="email"], input[id*="email" i]');
 
-const formData = {
-  username: savedPilot.name || document.getElementById("studentName")?.value || "",
-  major: savedPilot.major || document.getElementById("major")?.value || "",
-  year: savedPilot.year || document.getElementById("year")?.value || "",
-  goal: savedPilot.goal || document.getElementById("role")?.value || "",
-  course: selectedCourse || "",
-  email: savedPilot.email || ""
+const payload = {
+  username: savedPilot.name || "",
+  major: savedPilot.major || "",
+  year: savedPilot.year || "",
+  goal: savedPilot.goal || "",
+  course: savedPilot.course || "",
+  email: savedPilot.email || (emailField ? emailField.value.trim() : "")
 };
 
 await fetch(SCRIPT_URL, {
   method: "POST",
   mode: "no-cors",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify(formData)
+  body: JSON.stringify(payload)
 });
     
-    const formData = {
-      studentName: document.getElementById("studentName").value,
-      major: document.getElementById("major").value,
-      year: document.getElementById("year").value,
-      goal: document.getElementById("role").value,
-      course: "" // Updated later when they click a course
-    };
 
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData)
-    });
-
-    // Move to your next screen (e.g., show the generated path)
-    alert("Path generated!");
+    
   });
 </script>
 </body>
