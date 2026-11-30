@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Masari — know your next step. A personal path from your IT or Business major to your chosen career role, for Bahrain Polytechnic students.">
+  <title>Masari | Know your next step</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ============ SIGN IN / LANDING ============ -->
+  <section id="loginPage" class="login-screen">
+    <div class="login-card">
+      <a href="#" class="brand login-brand"><span class="brand-symbol" data-logo></span><span>masari<small>KNOW YOUR NEXT STEP</small></span></a>
+      <span class="pilot-badge">Pilot MVP · v0.1</span>
+      <h1>Know your next step.</h1>
+      <p class="login-intro">Pick your major and the career role you want. Masari gives you a step-by-step path to get there, with hand-picked courses and opportunities in Bahrain.</p>
+      <div class="login-form">
+        <label for="loginEmail">University email</label>
+        <input id="loginEmail" type="email" placeholder="you@polytechnic.bh" autocomplete="username">
+        <button class="btn btn-primary full" type="button" id="loginBtn">Generate my free path <span>→</span></button>
+      </div>
+      <p class="login-note">Pilot MVP: your sign-in and progress are saved only in this browser. No password, no real account.</p>
+    </div>
+    <div class="login-side"><div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div><div class="login-side-copy"><span>EXAMPLE PATH</span><h2>IT student →<br>Cloud Architect</h2><p>AWS Cloud Practitioner → networking basics → Solutions Architect Associate → a cloud internship.</p></div></div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+  <header class="topbar">
+    <a href="#" class="brand" aria-label="Masari home" data-page="dashboard"><span class="brand-symbol" data-logo></span><span>masari<small>KNOW YOUR NEXT STEP</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-page="dashboard">Home</button>
+      <button class="nav-btn" data-page="myPath">My path</button>
+      <button class="nav-btn" data-page="discover">This week <span class="nav-count" id="navNewCount"></span></button>
+      <button class="nav-btn" data-page="progress">Milestone score</button>
+    </nav>
+    <button class="profile-chip" id="profileChip" title="Edit your profile"><span id="avatarInitials">S</span><span id="headerName">Student</span><span>⌄</span></button>
+  </header>
+
+  <div class="pilot-strip">Pilot MVP · paths and opportunities are hand-picked by the Masari team · data stays in this browser</div>
+
+  <main class="container">
+    <!-- ============ HOME ============ -->
+    <section class="page" id="dashboardPage">
+      <div class="welcome-row">
+        <div><div class="eyebrow" id="welcomeEyebrow">WELCOME</div><h1>Know your next <span>step.</span></h1><p class="subhead" id="welcomeSub">A clear path from your major to the role you want.</p></div>
+        <div class="term-chip"><span class="live-dot"></span> Bahrain Polytechnic · Pilot</div>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="hero-content"><span class="hero-kicker" id="heroKicker">YOUR PATH</span><h2 id="heroTitle">Set up your path.</h2><p id="heroDescription">Tell us your major and the role you want, and Masari builds your path.</p><button class="btn btn-white" id="heroBtn" data-go="profile">Generate my free path <span>→</span></button></div>
+          <div class="hero-decoration" aria-hidden="true"><div class="hero-circle circle-a"></div><div class="hero-circle circle-b"></div></div>
+        </div>
+        <div class="score-card">
+          <div class="score-heading"><span class="icon-box lilac">✧</span><div><h3>Career Milestone Score</h3><p>Points for each step you complete</p></div></div>
+          <div class="score-number"><strong id="scoreValue">0</strong><span>/ 100 pts</span></div>
+          <div class="bar"><span id="scoreBar"></span></div>
+          <p class="tiny muted" id="scoreHint">Complete a step in your path to earn points.</p>
+          <button class="btn btn-outline full" data-go="progress">View my checklist <span>→</span></button>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="section-heading"><div><div class="eyebrow">YOUR NEXT STEPS</div><h2>What to do next</h2><p>The next three steps in your path.</p></div><button class="text-link" data-go="myPath">Open my full path →</button></div>
+        <div id="dashboardSteps" class="three-col"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading"><div><div class="eyebrow" id="weekEyebrow">NEW THIS WEEK</div><h2 id="weekHeading">New for your goal</h2><p id="weekSub">Hand-picked by the Masari team every week.</p></div><button class="text-link" data-go="discover">See all this week →</button></div>
+        <div id="recommendedGrid" class="three-col"></div>
+      </section>
+    </section>
+
+    <!-- ============ PROFILE ============ -->
+    <section class="page" id="profilePage">
+      <div class="backline"><button class="text-link" data-go="dashboard">← Home</button></div>
+      <div class="page-title"><div class="eyebrow">STEP 1 OF 2</div><h1>Where are you now, and where do you want to go?</h1><p>Four quick details. That's all we need to build your path.</p></div>
+      <form id="profileForm" class="form-panel panel">
+        <div class="form-grid">
+          <div class="field full-field"><label for="studentName">Your name</label><input id="studentName" name="studentName" placeholder="Enter your name" maxlength="50" required></div>
+          <div class="field"><label for="major">Your major</label><select id="major" required><option value="">Select your major</option><option value="IT">Information Technology (IT)</option><option value="Business">Business</option></select></div>
+          <div class="field"><label for="year">Current study year</label><select id="year" required><option value="">Select your year</option><option value="F">Foundation year</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option></select></div>
+          <div class="field full-field"><label for="role">The career role you want</label><select id="role" required></select><small id="roleHint">Each major has three ready plans. For any other role, choose "Other" and request a plan template.</small></div>
+          <div class="field full-field hidden" id="otherRoleField"><label for="otherRole">Which role do you want?</label><input id="otherRole" placeholder="e.g. UX Designer, Accountant, Project Manager" maxlength="60"><small>You'll get a general plan now, and you can request a full plan template for this role.</small></div>
+        </div>
+        <div class="form-footer"><p><span class="secure-dot">✓</span> Saved only in this browser during the pilot.</p><button class="btn btn-primary" type="submit">Generate my free path <span>→</span></button></div>
+      </form>
+    </section>
+
+    <!-- ============ MY PATH ============ -->
+    <section class="page" id="myPathPage">
+      <div class="path-screen">
+        <header class="path-intro">
+          <div class="eyebrow" id="pathEyebrow">YOUR PATH</div>
+          <h1 id="pathTitle">Your career path</h1>
+          <p id="pathSubtitle">Laid out across your university years.</p>
+        </header>
+
+        <div id="gapCard"></div>
+        <div id="requestCard"></div>
+
+        <div id="planBody">
+        <div class="year-tabs" id="yearTabs" role="tablist" aria-label="Study year"></div>
+        <div class="here-card" id="hereCard"></div>
+
+        <div class="schedule-head">
+          <h2 id="scheduleTitle">Year 1</h2>
+          <span class="schedule-meta" id="scheduleMeta"></span>
+        </div>
+        <ol class="timeline" id="timeline"></ol>
+        <button class="explore-btn" type="button" data-go="discover" id="exploreBtn"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THIS WEEK (opportunities feed) ============ -->
+    <section class="page" id="discoverPage">
+      <div class="page-title"><div class="eyebrow" id="feedEyebrow">THIS WEEK</div><h1>New opportunities for your goal.</h1><p>Courses, certificates, events, volunteering, projects and internships, hand-picked by the Masari team and updated every week.</p></div>
+      <div class="week-banner"><span class="discover-symbol" data-logo></span><div><b id="weekLabel">Week of 16 Nov 2026</b><p id="weekBannerText">New items this week are marked NEW. Always check dates, eligibility and fees with the provider.</p></div></div>
+      <div class="filters">
+        <div class="search-input"><span>⌕</span><input id="search" type="search" placeholder="Search courses, skills, providers…"></div>
+        <select id="typeFilter" aria-label="Opportunity type"><option value="All">All types</option><option>Course</option><option>Certificate</option><option>Event</option><option>Volunteering</option><option>Project</option><option>Internship</option></select>
+        <select id="scopeFilter" aria-label="Show"><option value="goal">For my goal</option><option value="all">All opportunities</option></select>
+      </div>
+      <div class="result-line"><p id="resultCount">Opportunities</p><span class="manual-tag">Hand-picked by the team</span></div>
+      <div id="opportunityGrid" class="three-col"></div>
+      <div id="noResults" class="empty hidden"><span>⌕</span><h3>No opportunities match</h3><p>Try a different search or filter.</p></div>
+    </section>
+
+    <section class="page" id="opportunityDetailPage">
+      <div class="backline"><button class="text-link" data-back>← Back</button></div>
+      <div id="opportunityDetail"></div>
+    </section>
+
+    <!-- ============ MILESTONE SCORE ============ -->
+    <section class="page" id="progressPage">
+      <div class="page-title"><div class="eyebrow">CAREER MILESTONE SCORE</div><h1>Your progress, made visible.</h1><p>Every step in your path is worth points. Tick a step when you've done it.</p></div>
+      <div class="progress-hero"><div><span class="eyebrow light">CAREER MILESTONE SCORE</span><div class="progress-big"><strong id="progressScore">0</strong><span>/ 100 points</span></div><p id="progressMessage">Start with the first step in your path.</p></div><div class="big-progress-ring" id="bigRing"><span id="bigPercent">0%</span></div></div>
+      <div class="section-heading"><div><div class="eyebrow">YOUR CHECKLIST</div><h2>Steps in your path</h2><p>The same steps as My path, in order.</p></div></div>
+      <div id="milestoneList" class="milestone-list"></div>
+    </section>
+
+    <!-- ============ PILOT DATA (team view) ============ -->
+    <section class="page" id="pilotPage">
+      <div class="page-title"><div class="eyebrow">PILOT DATA · TEAM VIEW</div><h1>What this student did.</h1><p>The measures from our MVP test plan, recorded in this browser. In the real pilot this data goes to our shared sheet.</p></div>
+      <div id="pilotMetrics" class="metrics-grid"></div>
+      <div class="panel pilot-log"><h3>Activity log</h3><ol id="pilotLog"></ol></div>
+      <div class="pilot-actions"><button class="btn btn-primary" id="exportData">Download data (JSON)</button><button class="btn btn-outline" id="resetData">Reset this browser</button></div>
+    </section>
+  </main>
+
+  <footer><div class="footer-brand"><span class="brand-symbol" data-logo></span> masari</div><p>Know your next step. Built for Bahrain Polytechnic students.</p><small>IT7012 pilot MVP · listings are hand-picked and must be checked with each provider · no live enrolments · <button class="text-link inline" data-page="pilot">Pilot data (team view)</button></small></footer>
+  </div>
+
+  <div class="modal-backdrop hidden" id="interestModal" role="dialog" aria-modal="true" aria-labelledby="interestTitle">
+    <div class="modal">
+      <button class="modal-x" id="closeInterest" aria-label="Close">×</button>
+      <div class="eyebrow">I'M INTERESTED</div><h2 id="interestTitle">Interested in this?</h2>
+      <p id="interestDescription" class="muted">The Masari team will send you the details within 24 hours.</p>
+      <form id="interestForm"><input type="hidden" id="interestOpportunityId"><label for="interestEmail">Your email</label><input id="interestEmail" type="email" placeholder="you@polytechnic.bh" required><div class="modal-actions"><button type="button" class="btn btn-outline" id="cancelInterest">Cancel</button><button type="submit" class="btn btn-primary">Send me the details</button></div><p class="tiny muted">Pilot: this doesn't enrol you or contact the provider. Our team follows up by hand.</p></form>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+  <script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec";
+  const form = document.getElementById("profilePage");
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault(); // Stops the page from refreshing
+    const emailInput = document.getElementById("loginEmail");
+
+    const formData = {
+      studentName: document.getElementById("studentName").value,
+      major: document.getElementById("major").value,
+      year: document.getElementById("year").value,
+      goal: document.getElementById("role").value,
+      course: "" // Updated later when they click a course
+    };
+
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formData)
+    });
+
+    // Move to your next screen (e.g., show the generated path)
+    alert("Path generated!");
+  });
+</script>
+</body>
+</html>
