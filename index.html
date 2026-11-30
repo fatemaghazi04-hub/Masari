@@ -168,13 +168,14 @@
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault(); // Stops the page from refreshing
-    const emailInput = document.getElementById("loginEmail1");
+    
 
     const formData = {
       studentName: document.getElementById("studentName").value,
       major: document.getElementById("major").value,
       year: document.getElementById("year").value,
       goal: document.getElementById("role").value,
+      email: document.getElementById("loginEmail1").value,
       course: "" // Updated later when they click a course
     };
 
