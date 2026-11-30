@@ -168,8 +168,24 @@
 
   form.addEventListener("submit", async function (event) {
     event.preventDefault(); // Stops the page from refreshing
-    const emailInput = document.getElementById("loginEmail");
+    const savedPilot = JSON.parse(localStorage.getItem("masariPilotV2") || "{}");
 
+const formData = {
+  username: savedPilot.name || document.getElementById("studentName")?.value || "",
+  major: savedPilot.major || document.getElementById("major")?.value || "",
+  year: savedPilot.year || document.getElementById("year")?.value || "",
+  goal: savedPilot.goal || document.getElementById("role")?.value || "",
+  course: selectedCourse || "",
+  email: savedPilot.email || ""
+};
+
+await fetch(SCRIPT_URL, {
+  method: "POST",
+  mode: "no-cors",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(formData)
+});
+    
     const formData = {
       studentName: document.getElementById("studentName").value,
       major: document.getElementById("major").value,
