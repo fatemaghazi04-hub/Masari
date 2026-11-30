@@ -17,7 +17,7 @@
       <p class="login-intro">Pick your major and the career role you want. Masari gives you a step-by-step path to get there, with hand-picked courses and opportunities in Bahrain.</p>
       <div class="login-form">
         <label for="loginEmail">University email</label>
-        <input id="loginEmail1" type="email" placeholder="you@polytechnic.bh" autocomplete="username">
+        <input id="loginEmail" type="email" placeholder="you@polytechnic.bh" autocomplete="username">
         <button class="btn btn-primary full" type="button" id="loginBtn">Generate my free path <span>→</span></button>
       </div>
       <p class="login-note">Pilot MVP: your sign-in and progress are saved only in this browser. No password, no real account.</p>
@@ -175,7 +175,7 @@
       major: document.getElementById("major").value,
       year: document.getElementById("year").value,
       goal: document.getElementById("role").value,
-      email: document.getElementById("loginEmail1").value
+      email: document.getElementById("loginEmail").value
     };
 
     await fetch(SCRIPT_URL, {
