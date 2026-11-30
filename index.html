@@ -17,7 +17,7 @@
       <p class="login-intro">Pick your major and the career role you want. Masari gives you a step-by-step path to get there, with hand-picked courses and opportunities in Bahrain.</p>
       <div class="login-form">
         <label for="loginEmail">University email</label>
-        <input id="loginEmail" type="email" placeholder="you@polytechnic.bh" autocomplete="username">
+        <input id="loginEmail1" type="email" placeholder="you@polytechnic.bh" autocomplete="username">
         <button class="btn btn-primary full" type="button" id="loginBtn">Generate my free path <span>→</span></button>
       </div>
       <p class="login-note">Pilot MVP: your sign-in and progress are saved only in this browser. No password, no real account.</p>
@@ -175,6 +175,7 @@
       major: document.getElementById("major").value,
       year: document.getElementById("year").value,
       goal: document.getElementById("role").value,
+      email: document.getElementById("loginEmail1").value
     };
 
     await fetch(SCRIPT_URL, {
@@ -187,18 +188,7 @@
     // Move to your next screen (e.g., show the generated path)
     alert("Path generated!");
   });
-   // 1. Save email immediately whenever the user types in the email box
-  document.addEventListener("input", function (e) {
-    if (e.target && (e.target.type === "email" || (e.target.id && e.target.id.toLowerCase().includes("email")))) {
-      localStorage.setItem("masariUserEmail", e.target.value.trim());
-      
-  const saved = JSON.parse(localStorage.getItem("masariPilotV2") || "{}");
-  const emailBox = document.querySelector('input[type="email"], input[id*="loginEmail" i]');
-
-// Inside JSON.stringify({...}):
-email: (emailBox && emailBox.value.trim()) || localStorage.getItem("masariUserEmail") || saved.email || ""
-  }
-});
+  
 </script>
  
 </body>
