@@ -162,33 +162,6 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>
-  <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec";
-  const form = document.getElementById("profilePage");
-
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault(); // Stops the page from refreshing
-    
-
-    const formData = {
-      studentName: document.getElementById("studentName").value,
-      major: document.getElementById("major").value,
-      year: document.getElementById("year").value,
-      goal: document.getElementById("role").value,
-    };
-
-    await fetch(SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(formData)
-    });
-
-    // Move to your next screen (e.g., show the generated path)
-    alert("Path generated!");
-  });
-  
-</script>
  
 </body>
 </html>
