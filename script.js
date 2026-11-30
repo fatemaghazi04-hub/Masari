@@ -447,7 +447,7 @@ function closeInterest() { $('#interestModal').classList.add('hidden'); document
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec";
 
 function sendToSheet(payload) {
-  if (!SHEET_URL || SHEET_URL.includes("https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec")) return;
+  if (!SHEET_URL || SHEET_URL.includes("PASTE_YOUR")) return;
   fetch(SHEET_URL, {
     method: "POST",
     mode: "no-cors", // Required for GitHub Pages -> Google Apps Script
