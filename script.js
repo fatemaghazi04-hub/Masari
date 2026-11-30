@@ -451,6 +451,7 @@ function sendToSheet(payload) {
   fetch(SHEET_URL, {
     method: "POST",
     mode: "no-cors", // Required for GitHub Pages -> Google Apps Script
+     keepalive: true,
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   }).catch(err => console.error("Sheet sync failed:", err));
