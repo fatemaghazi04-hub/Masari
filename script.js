@@ -188,7 +188,7 @@ const ROLES = {
 };
 
 /* ---------- State ---------- */
-let state = {email:'',name:'',major:'',year:'',role:'',otherRole:'',done:[],interests:[],requests:[],visits:[],log:[]};
+let state = {email:'',name:'',major:'',year:'',role:'',otherRole:'',done:[],custom:[],interests:[],requests:[],visits:[],log:[]};
 try { state = {...state, ...JSON.parse(localStorage.getItem(KEY) || '{}')}; } catch (e) {}
 state.requests = (state.requests || []).filter(r => r && typeof r === 'object');
 let planYear = null, openCard = null, lastPage = 'discover', toastTimer = null;
@@ -219,7 +219,8 @@ const TERMS = ['Fall', 'Spring', 'Summer'];
 function pathSteps() {
  if (!roleReady()) return [];
  const steps = role().steps, prefix = state.role;
- return steps.map((s, i) => ({...s, id:`${prefix}-${i}`}));
+ const added = state.custom.filter(c => c.role === prefix).map(c => { const o = opportunities.find(x => x.id === c.oppId); return o && {year:c.year, term:c.term, title:o.title, desc:o.description, type:o.type, points:0, ids:[], icon:'book', duration:o.duration, id:c.id}; }).filter(Boolean);
+ return [...steps.map((s, i) => ({...s, id:`${prefix}-${i}`})), ...added];
 }
 /* Steps in the order the student should do them: current year onward first, then earlier years to catch up */
 function orderedSteps() { const cy = currentYear(), all = pathSteps(); return [...all.filter(s => s.year >= cy), ...all.filter(s => s.year < cy)]; }
@@ -433,7 +434,7 @@ function openDetail(id) {
    <h3>Why it's in your path</h3><p>${o.roles.includes(state.role) ? `It closes part of the skills gap for ${esc(roleLabel())}.` : 'It builds experience that helps for any role.'}</p>
    <h3>Next step</h3><p>Click "I'm interested" and the Masari team will send you the current dates, cost and how to sign up within 24 hours.</p></div>
    <aside class="detail-side"><h3>Details</h3><p><b>Type</b><br>${esc(o.type)}</p><p><b>Good time to do it</b><br>${esc(o.season)}</p><p><b>Duration</b><br>${esc(o.duration)}</p><p><b>Cost</b><br>${esc(o.cost)}</p><p><b>Status</b><br>Hand-picked listing · check with provider</p></aside></div>
-  <div class="detail-actions"><button class="btn btn-primary" data-interest="${o.id}" ${asked ? 'disabled' : ''}>${asked ? 'Interest sent ✓' : "I'm interested"}</button><a class="btn btn-outline" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" data-visit="${o.id}">Visit provider ↗</a></div></article>`;
+  <div class="detail-actions"><button class="btn btn-primary" data-interest="${o.id}" ${asked ? 'disabled' : ''}>${asked ? 'Interest sent ✓' : "I'm interested"}</button>${roleReady() ? `<button class="btn btn-outline" data-addpath="${o.id}">${state.custom.some(c => c.id === `${state.role}-add-${o.id}`) ? 'Remove from my path' : 'Add to my path'}</button>` : ''}<a class="btn btn-outline" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" data-visit="${o.id}">Visit provider ↗</a></div></article>`;
  navigate('opportunityDetail');
 }
 function openInterest(id) {
@@ -443,38 +444,13 @@ function openInterest(id) {
  $('#interestModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
 }
 function closeInterest() { $('#interestModal').classList.add('hidden'); document.body.style.overflow = ''; }
-/* ---------- Google Sheets Sync ---------- */
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec";
-
-function sendToSheet(payload) {
-  if (!SHEET_URL || SHEET_URL.includes("PASTE_YOUR")) return;
-  fetch(SHEET_URL, {
-    method: "POST",
-    mode: "no-cors", // Required for GitHub Pages -> Google Apps Script
-     keepalive: true,
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  }).catch(err => console.error("Sheet sync failed:", err));
-}
 function submitInterest(e) {
-  e.preventDefault();
-  const id = $('#interestOpportunityId').value, o = opportunities.find(x => x.id === id);
-  const enteredEmail = $('#interestEmail').value.trim();
-  state.interests.push({id, email: enteredEmail, at: new Date().toISOString()});
-  logEvent('interest_click', o ? o.title : id);
-
-  // Send user details + chosen course to Google Sheet
-  sendToSheet({
-    studentName: state.name,
-    email: enteredEmail || state.email,
-    major: state.major,
-    year: state.year,
-    goal: pathTarget(),
-    course: o ? o.title : id
-  });
-
-  closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
-  if (o) openDetail(id);
+ e.preventDefault();
+ const id = $('#interestOpportunityId').value, o = opportunities.find(x => x.id === id);
+ state.interests.push({id, email:$('#interestEmail').value.trim(), at:new Date().toISOString()});
+ logEvent('interest_click', o ? o.title : id);
+ closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
+ if (o) openDetail(id);
 }
 
 /* ---------- Actions ---------- */
@@ -492,28 +468,26 @@ function fillRoles(selected) {
 }
 function toggleOtherRole() { const on = $('#role').value === 'other'; $('#otherRoleField').classList.toggle('hidden', !on); $('#otherRole').required = on; }
 function saveProfile(e) {
-  e.preventDefault();
-  state.name = $('#studentName').value.trim(); state.major = $('#major').value; state.year = $('#year').value; state.role = $('#role').value;
-  state.otherRole = state.role === 'other' ? $('#otherRole').value.trim() : '';
-  planYear = null; openCard = null; logEvent('generate_path', `${MAJORS[state.major]} → ${pathTarget()}`);
-
-  // Send initial profile & email when path is generated
-  sendToSheet({
-    studentName: state.name,
-    email: state.email,
-    major: state.major,
-    year: state.year,
-    goal: pathTarget(),
-    course: ""
-  });
-
-  navigate('myPath'); showToast('Your path is ready.');
+ e.preventDefault();
+ state.name = $('#studentName').value.trim(); state.major = $('#major').value; state.year = $('#year').value; state.role = $('#role').value;
+ state.otherRole = state.role === 'other' ? $('#otherRole').value.trim() : '';
+ planYear = null; openCard = null; logEvent('generate_path', `${MAJORS[state.major]} → ${pathTarget()}`);
+ navigate('myPath'); showToast('Your path is ready.');
 }
 function toggleStep(id) {
  const s = pathSteps().find(x => x.id === id);
  if (state.done.includes(id)) state.done = state.done.filter(x => x !== id); else state.done.push(id);
  logEvent(state.done.includes(id) ? 'step_done' : 'step_undone', s ? s.title : id);
  renderAll(); showToast(state.done.includes(id) ? `+${s ? s.points : 0} points` : 'Step reopened.');
+}
+function toggleCustom(oppId, btn) {
+ const o = opportunities.find(x => x.id === oppId); if (!o) return;
+ const id = `${state.role}-add-${oppId}`, on = state.custom.some(c => c.id === id);
+ if (on) state.custom = state.custom.filter(c => c.id !== id);
+ else state.custom.push({id, role:state.role, oppId, year:currentYear(), term:TERMS.find(t => o.season.includes(t)) || 'Summer'});
+ logEvent(on ? 'path_remove' : 'path_add', o.title);
+ btn.textContent = on ? 'Add to my path' : 'Remove from my path';
+ renderAll(); showToast(on ? 'Removed from your path.' : `Added to Year ${currentYear()} of your path.`);
 }
 function signIn() {
  const email = $('#loginEmail').value.trim();
@@ -540,6 +514,7 @@ document.addEventListener('click', e => {
  const g = t.closest('[data-go]'); if (g) { if (g.dataset.go === 'profile') populateForm(); return navigate(g.dataset.go); }
  const d = t.closest('[data-detail]'); if (d) return openDetail(d.dataset.detail);
  const st = t.closest('[data-step]'); if (st) return toggleStep(st.dataset.step);
+ const ap = t.closest('[data-addpath]'); if (ap) return toggleCustom(ap.dataset.addpath, ap);
  const it = t.closest('[data-interest]'); if (it) return openInterest(it.dataset.interest);
  const vi = t.closest('[data-visit]'); if (vi) { const o = opportunities.find(x => x.id === vi.dataset.visit); logEvent('visit_provider', o ? o.provider : ''); return; }
  if (t.closest('#requestRole')) { if (!myRequest()) state.requests.push({key:requestKey(), major:state.major, role:pathTarget(), at:new Date().toISOString()}); logEvent('request_plan_template', `${pathTarget()} (${MAJORS[state.major]})`); navigate('myPath'); return showToast('Request sent. Your plan is now under request.'); }
