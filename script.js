@@ -452,7 +452,39 @@ function submitInterest(e) {
  closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
  if (o) openDetail(id);
 }
+/* ---------- Google Sheets Sync ---------- */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzwx09SdFYkdSN8I1b4f2lUh6rFM5gS0yxpbveczo15Lemd1sHylPLa23Ne3u0lWktG/exec";
 
+function sendToSheet(payload) {
+  if (!SHEET_URL || SHEET_URL.includes("PASTE_YOUR")) return;
+  fetch(SHEET_URL, {
+    method: "POST",
+    mode: "no-cors", // Required for GitHub Pages -> Google Apps Script
+     keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  }).catch(err => console.error("Sheet sync failed:", err));
+}
+function submitInterest(e) {
+  e.preventDefault();
+  const id = $('#interestOpportunityId').value, o = opportunities.find(x => x.id === id);
+  const enteredEmail = $('#interestEmail').value.trim();
+  state.interests.push({id, email: enteredEmail, at: new Date().toISOString()});
+  logEvent('interest_click', o ? o.title : id);
+
+  // Send user details + chosen course to Google Sheet
+  sendToSheet({
+    studentName: state.name,
+    email: enteredEmail || state.email,
+    major: state.major,
+    year: state.year,
+    goal: pathTarget(),
+    course: o ? o.title : id
+  });
+
+  closeInterest(); showToast("Got it. We'll email you the details within 24 hours.");
+  if (o) openDetail(id);
+}
 /* ---------- Actions ---------- */
 function populateForm() {
  $('#studentName').value = state.name || ''; $('#major').value = state.major || ''; $('#year').value = state.year || '';
